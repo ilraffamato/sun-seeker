@@ -2,44 +2,59 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d1220">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sole">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Percorso del Sole</title>
 <style>
-:root{--bg:#0d1220;--panel:#151c2f;--ink:#eef1f8;--mut:#8e98b3;--sun:#ffb53f;--line:#2a3452}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overscroll-behavior:none}
-body{display:flex;flex-direction:column}
-#stage{position:relative;flex:1;min-height:0;background:radial-gradient(120% 90% at 50% 100%,#2b2442,#0d1220 70%);overflow:hidden}
+:root{--bg:#0d1220;--ink:#eef1f8;--mut:#a9b3cc;--sun:#ffb53f;--line:rgba(255,255,255,.16);--glass:rgba(22,28,48,.42);--sa:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,system-ui,"Segoe UI",sans-serif;overscroll-behavior:none;overflow:hidden;-webkit-user-select:none;user-select:none}
+#stage{position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 100%,#2b2442,#0d1220 70%);overflow:hidden}
 #v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
 #c{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-#tabs{position:absolute;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;background:rgba(13,18,32,.78);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:999px;padding:3px}
-#tabs button{border:0;background:none;color:var(--mut);padding:7px 16px;border-radius:999px;font:inherit;font-weight:600}
+#tabs,.gl,.sheet,#dock{background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#tabs{position:fixed;z-index:5;top:calc(10px + var(--sa));left:50%;transform:translateX(-50%);display:flex;border-radius:999px;padding:3px}
+#tabs button{border:0;background:none;color:var(--mut);padding:8px 16px;border-radius:999px;font:inherit;font-weight:600}
 #tabs button.on{background:var(--sun);color:#1b1305}
-#start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px;text-align:center;background:rgba(13,18,32,.82)}
-#start[hidden],#arx[hidden]{display:none}
+#tools{position:fixed;z-index:5;right:12px;top:calc(64px + var(--sa));display:grid;gap:10px}
+.gl{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--ink);padding:0}
+.gl[hidden],.sheet[hidden],#start[hidden]{display:none}
+.gl svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gl.on{background:var(--sun);color:#1b1305;border-color:transparent}
+.sheet{position:fixed;z-index:6;right:70px;top:calc(64px + var(--sa));width:min(300px,calc(100vw - 86px));max-height:calc(100dvh - 250px);overflow:auto;border-radius:20px;padding:14px;display:grid;gap:12px;background:rgba(18,23,40,.64)}
+#start{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px;text-align:center;background:rgba(13,18,32,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #start p{max-width:30ch;margin:0;color:var(--mut)}
-button{font:inherit;cursor:pointer}
-.btn{background:var(--sun);color:#1b1305;border:0;border-radius:10px;padding:10px 16px;font-weight:700}
-.btn.sec{background:#222c47;color:var(--ink);font-weight:600}
-#panel{background:var(--panel);border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:grid;gap:10px}
-.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-input[type=date],input[type=number]{background:#0d1220;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;color-scheme:dark}
-input[type=number]{width:96px}
-input[type=range]{flex:1;min-width:120px;accent-color:var(--sun)}
-output{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
-#info{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-#info div{background:#0d1220;border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+button{font:inherit;cursor:pointer;color:inherit}
+.btn{background:var(--sun);color:#1b1305;border:0;border-radius:12px;padding:11px 16px;font-weight:700}
+.btn.sec{background:rgba(255,255,255,.12);color:var(--ink);font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input[type=date],input[type=number]{width:100%;background:rgba(0,0,0,.3);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit;font-size:16px;color-scheme:dark}
+.sheet input[type=range]{width:100%;accent-color:var(--sun)}
+.fl{display:grid;gap:6px;color:var(--mut);font-size:13px}
+#info{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#info div{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
 #info small{display:block;color:var(--mut);font-size:12px}
 #info b{font-variant-numeric:tabular-nums}
-.leg{display:flex;gap:12px;flex-wrap:wrap;color:var(--mut);font-size:12.5px}
+.leg{display:flex;gap:10px 14px;flex-wrap:wrap;color:var(--mut);font-size:12.5px}
 .leg i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
-@media (min-width:820px){body{flex-direction:row}#panel{width:380px;border-top:0;border-left:1px solid var(--line);overflow:auto;align-content:start}}
+#dock{position:fixed;z-index:5;left:12px;right:12px;bottom:calc(10px + var(--sb));max-width:560px;margin:0 auto;border-radius:22px;padding:10px 16px 9px}
+#top{display:flex;align-items:center;gap:12px}
+#mo{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+#rd{flex:1;color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}
+.pill{border:1px solid var(--line);background:rgba(255,255,255,.1);border-radius:999px;padding:7px 14px;font-weight:600}
+.pill.live{background:var(--sun);color:#1b1305;border-color:transparent}
+.trk{position:relative;height:12px;margin:16px 14px 8px;border-radius:6px;background:var(--tr,#232b49)}
+#m{position:absolute;left:-14px;top:-8px;width:calc(100% + 28px);height:28px;margin:0;background:transparent;-webkit-appearance:none;appearance:none}
+#m::-webkit-slider-runnable-track{background:transparent}
+#m::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 6px rgba(0,0,0,.5),0 0 0 3px rgba(13,18,32,.55)}
+#m::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 6px rgba(0,0,0,.5)}
+.hrs{display:flex;justify-content:space-between;margin:0 6px;font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -52,17 +67,34 @@ output{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums;font-w
     <button class="btn" id="go">Attiva fotocamera</button>
   </div>
 </div>
-<section id="panel">
-  <div class="row"><input type="date" id="d"><button class="btn sec" id="now">Adesso</button></div>
-  <div class="row"><input type="range" id="m" min="0" max="1439"><output id="mo"></output></div>
+<div id="tools">
+  <button class="gl" data-s="sd" aria-label="Data"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>
+  <button class="gl" data-s="sp" aria-label="Posizione"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button>
+  <button class="gl" data-s="si" aria-label="Dati del sole"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
+  <button class="gl" data-s="arx" id="iar" aria-label="Calibrazione AR" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+</div>
+<div class="sheet" id="sd" hidden>
+  <input type="date" id="d" aria-label="Data">
+  <div class="two"><button class="btn sec" data-day="oggi">Oggi</button><button class="btn sec" data-day="03-20">20 marzo</button><button class="btn sec" data-day="06-21">21 giugno</button><button class="btn sec" data-day="12-21">21 dicembre</button></div>
+</div>
+<div class="sheet" id="sp" hidden>
+  <button class="btn" id="gps">Usa la mia posizione</button>
+  <div class="two"><input type="number" id="lat" step="0.0001" aria-label="Latitudine"><input type="number" id="lng" step="0.0001" aria-label="Longitudine"></div>
+</div>
+<div class="sheet" id="si" hidden>
   <div id="info"></div>
-  <div class="row" id="arx" hidden>
-    <button class="btn sec" id="cal">Calibra sul sole</button>
-    <label class="leg">Campo visivo <input type="range" id="fov" min="40" max="90" value="62"></label>
-  </div>
-  <div class="row"><button class="btn sec" id="gps">Usa la mia posizione</button><input type="number" id="lat" step="0.0001" aria-label="Latitudine"><input type="number" id="lng" step="0.0001" aria-label="Longitudine"></div>
   <div class="leg"><span><i style="background:#ffb53f"></i>Giorno scelto</span><span><i style="background:#ff5d4d"></i>21 giugno</span><span><i style="background:#58a6ff"></i>21 dicembre</span><span><i style="background:#4fd1a1"></i>20 marzo</span></div>
-</section>
+</div>
+<div class="sheet" id="arx" hidden>
+  <button class="btn" id="cal">Calibra sul sole</button>
+  <label class="fl">Campo visivo<input type="range" id="fov" min="40" max="90" value="62"></label>
+  <span class="fl">Se gli archi sono spostati, punta la fotocamera sul sole e tocca Calibra.</span>
+</div>
+<div id="dock">
+  <div id="top"><output id="mo"></output><span id="rd"></span><button class="pill" id="now">Adesso</button></div>
+  <div class="trk"><input type="range" id="m" min="0" max="1439" aria-label="Ora del giorno"></div>
+  <div class="hrs"><span>0</span><span>3</span><span>6</span><span>9</span><span>12</span><span>15</span><span>18</span><span>21</span><span>24</span></div>
+</div>
 
 <script>
 const $=id=>document.getElementById(id),R=Math.PI/180,D=180/Math.PI;
@@ -111,7 +143,7 @@ function build(){
 const rng=a=>a[0]!=null&&a[1]!=null?hm(a[0])+'–'+hm(a[1]):'–';
 function update(){
   const k=[S.lat.toFixed(4),S.lng.toFixed(4),S.date].join('|');
-  if(k!==key){key=k;build()}
+  if(k!==key){key=k;build();track()}
   cur=sunAt(S.date,S.min);
   $('d').value=S.date;$('m').value=S.min;$('mo').textContent=hm(S.min);
   $('info').innerHTML=
@@ -119,6 +151,7 @@ function update(){
    `<div><small>Altezza</small><b>${cur.el.toFixed(1)}°</b></div>`+
    `<div><small>Alba / tramonto</small><b>${DI.rise!=null?hm(DI.rise):'–'} / ${DI.set!=null?hm(DI.set):'–'}</b></div>`+
    `<div><small>Golden hour</small><b>${rng(DI.gm)}<br>${rng(DI.ge)}</b></div>`;
+  $('rd').innerHTML=`Az ${cur.az.toFixed(0)}° &nbsp; Alt ${cur.el.toFixed(0)}°`;$('now').classList.toggle('live',S.live);
   if(document.activeElement!==$('lat'))$('lat').value=S.lat.toFixed(4);
   if(document.activeElement!==$('lng'))$('lng').value=S.lng.toFixed(4);
 }
@@ -221,7 +254,7 @@ function drawAR(w,h){
     g.fillStyle='#ffb53f';g.beginPath();g.moveTo(15,0);g.lineTo(-9,-10);g.lineTo(-9,10);g.fill();g.restore();
   }
   g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1.5;g.beginPath();g.moveTo(w/2-10,h/2);g.lineTo(w/2+10,h/2);g.moveTo(w/2,h/2-10);g.lineTo(w/2,h/2+10);g.stroke();
-  if(!O.got)label('Trascina per guardarti intorno',w/2,h-20,'#c6cde0');
+  if(!O.got)label('Trascina per guardarti intorno',w/2,h-150,'#c6cde0');
 }
 function frame(){
   const dpr=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
@@ -235,7 +268,7 @@ function frame(){
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
   tab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
   $('v').style.visibility=tab==='ar'?'visible':'hidden';
-  $('arx').hidden=tab!=='ar';$('start').hidden=tab!=='ar'||sens;
+  $('iar').hidden=tab!=='ar';openSheet(null);$('start').hidden=tab!=='ar'||sens;
 });
 $('d').onchange=e=>{if(e.target.value){S.date=e.target.value;S.live=false;update()}};
 $('m').oninput=e=>{S.min=+e.target.value;S.live=false;update()};
@@ -250,12 +283,29 @@ function geo(){
 }
 $('gps').onclick=geo;
 let drag=null;
-cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+cv.onpointerdown=e=>{if(openId)openSheet(openId);drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
 cv.onpointermove=e=>{
   if(!drag||tab!=='ar'||O.got)return;
   O.yaw-=(e.clientX-drag[0])*.2;O.pitch=Math.max(-85,Math.min(85,O.pitch+(e.clientY-drag[1])*.2));drag=[e.clientX,e.clientY];
 };
 cv.onpointerup=()=>drag=null;
+let openId=null;
+function openSheet(id){
+  openId=id===openId?null:id;
+  document.querySelectorAll('.sheet').forEach(x=>x.hidden=x.id!==openId);
+  document.querySelectorAll('.gl').forEach(b=>b.classList.toggle('on',b.dataset.s===openId));
+}
+document.querySelectorAll('.gl').forEach(b=>b.onclick=()=>openSheet(b.dataset.s));
+document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{
+  const v=b.dataset.day;
+  if(v==='oggi'){S.live=true;setNow()}else{S.date=S.date.slice(0,4)+'-'+v;S.live=false}
+  update();
+});
+function track(){
+  const p=m=>(m/14.4).toFixed(1)+'%',[a,b]=DI.gm,[c,d]=DI.ge,N='#232b49',G='#ffb53f',L='#79a8e6';
+  const ok=a!=null&&b!=null&&c!=null&&d!=null;
+  document.querySelector('.trk').style.setProperty('--tr',ok?`linear-gradient(90deg,${N} ${p(a)},${G} ${p(a)},${G} ${p(b)},${L} ${p(b)},${L} ${p(c)},${G} ${p(c)},${G} ${p(d)},${N} ${p(d)})`:N);
+}
 setInterval(()=>{if(S.live){setNow();update()}},20000);
 update();geo();requestAnimationFrame(frame);
 </script>
